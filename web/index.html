@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyperreal</title>
+<style>
+:root{
+  --bg:#0b0b0c; --panel:#141416; --panel2:#1b1b1e; --line:#2a2a2e; --text:#f2f2f3; --dim:#9a9aa2;
+  --faint:#93939b; --accent:#ffb347; --accent-ink:#1a1206; --bad:#ff6b5e; --ok:#6ed39a; --r:14px;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,textarea,input{font:inherit;color:inherit}
+.wrap{display:grid;grid-template-columns:380px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:22px 20px 28px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--panel)}
+main{padding:22px 26px 60px;min-width:0}
+h1{font:600 19px/1.2 -apple-system,"SF Pro Display",sans-serif;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--dim);margin:0 0 18px;font-size:13px}
+label.t{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:16px 0 7px}
+textarea{width:100%;min-height:118px;resize:vertical;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;outline:none}
+textarea:focus,input[type=text]:focus,select:focus{border-color:#55555c}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:13px;color:var(--dim);text-transform:capitalize}
+.chip:hover{color:var(--text)}
+.chip[aria-pressed=true]{background:var(--text);color:#111;border-color:var(--text)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:6px 4px;cursor:pointer;color:var(--dim);font-size:13px}
+.seg button[aria-pressed=true]{background:#303035;color:var(--text)}
+.seg small{display:block;font-size:11.5px;color:var(--faint)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;outline:none}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.go{width:100%;margin-top:20px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:600;padding:12px;cursor:pointer;font-size:15px}
+.go:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;color:var(--dim);cursor:pointer;padding:0;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.note{background:#2a1d10;border:1px solid #5a3d18;color:#ffd9a3;border-radius:12px;padding:11px 13px;font-size:12.5px;margin:0 0 14px}
+.note code{display:block;margin-top:7px;background:#00000055;padding:7px 9px;border-radius:8px;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-all;color:#fff}
+.note.bad{background:#2c1513;border-color:#6a2a24;color:#ffc4bd}
+pre.prompt{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dim);margin:8px 0 0;max-height:190px;overflow:auto}
+.jobs{display:grid;gap:8px;margin-bottom:18px}
+.job{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px;display:grid;gap:6px}
+.job .top{display:flex;justify-content:space-between;gap:12px}
+.job .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job .st{color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:30%;border-radius:3px;transition:width .4s}
+.bar.ind i{animation:slide 1.3s ease-in-out infinite}
+@keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
+.job.failed{border-color:#6a2a24}.job.failed .err{color:#ffb1a8;font-size:12.5px;white-space:pre-wrap}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.head h2{font:600 15px -apple-system,sans-serif;margin:0}
+.head span{color:var(--faint);font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{position:relative;border-radius:12px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:pointer;aspect-ratio:1/1;padding:0}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.card:hover img{transform:scale(1.03)}
+.card:focus-visible,.chip:focus-visible,.seg button:focus-visible,.go:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tag{position:absolute;left:8px;bottom:8px;background:#000000a8;backdrop-filter:blur(8px);border-radius:999px;padding:3px 9px;font-size:11.5px}
+.tag.up{color:var(--accent)}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:60px 20px;text-align:center;color:var(--dim)}
+.drop main{outline:2px dashed var(--accent);outline-offset:-10px}
+dialog{border:0;padding:0;background:var(--bg);color:var(--text);width:100vw;height:100vh;max-width:none;max-height:none}
+dialog::backdrop{background:#000}
+.view{display:grid;grid-template-columns:1fr 330px;height:100vh}
+.stage{position:relative;display:grid;place-items:center;overflow:hidden;background:#050505;min-width:0}
+.stage img{max-width:100%;max-height:100vh;display:block;user-select:none;-webkit-user-drag:none}
+.cmp{position:relative;max-width:100%;max-height:100vh;line-height:0}
+.cmp .before{position:absolute;inset:0;overflow:hidden;width:50%;border-right:1px solid #fff}
+.cmp .before img{height:100%;width:auto;max-width:none}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cmp .lbl{position:absolute;top:12px;background:#000000a8;border-radius:999px;padding:3px 10px;font-size:11.5px;line-height:1.4}
+.side{border-left:1px solid var(--line);padding:20px;overflow:auto;background:var(--panel)}
+.side h3{margin:0 0 4px;font:600 15px -apple-system,sans-serif}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:12.5px;margin:12px 0}
+.kv dt{color:var(--faint)}.kv dd{margin:0;word-break:break-word}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.btn:hover{border-color:#55555c}
+.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.x{position:absolute;top:14px;left:14px;z-index:3}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.view{grid-template-columns:1fr;grid-template-rows:60vh auto}.stage img,.cmp{max-height:60vh}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <h1>Hyperreal</h1>
+    <p class="sub">Describe a photo. Get it sharp.</p>
+    <div id="notes"></div>
+
+    <label class="t" for="brief">Scene</label>
+    <textarea id="brief" placeholder="An old fisherman mending a net on a wooden pier, early morning fog, cold light"></textarea>
+
+    <label class="t">Look</label>
+    <div class="chips" id="looks"></div>
+
+    <label class="t">Model</label>
+    <div class="seg" id="model">
+      <button data-v="sunburst" aria-pressed="true">Sunburst<small>Most detail</small></button>
+      <button data-v="flare" aria-pressed="false">Flare<small>Fastest</small></button>
+    </div>
+
+    <div class="row">
+      <div><label class="t" for="quality">Quality</label>
+        <select id="quality"><option>low</option><option>medium</option><option selected>high</option><option>xhigh</option><option>max</option></select></div>
+      <div><label class="t" for="mp">Size</label>
+        <select id="mp"><option value="1.05">Small, 1 MP</option><option value="2.4" selected>Standard, 2.4 MP</option><option value="4">Large, 4 MP</option><option value="8.29">Largest, 8.3 MP</option></select></div>
+    </div>
+
+    <label class="t">Shape</label>
+    <div class="chips" id="aspect"></div>
+
+    <label class="t">Upscale</label>
+    <div class="seg" id="upscale">
+      <button data-v="none" aria-pressed="false">Off</button>
+      <button data-v="2x" aria-pressed="true">2x</button>
+      <button data-v="3x" aria-pressed="false">3x</button>
+      <button data-v="4x" aria-pressed="false">4x</button>
+    </div>
+
+    <label class="t" for="soft">Softness <span id="softv" style="text-transform:none;letter-spacing:0">0</span></label>
+    <input id="soft" type="range" min="0" max="1" step="0.05" value="0">
+
+    <div style="margin-top:14px;display:flex;justify-content:space-between">
+      <button class="link" id="peek">Show the prompt</button>
+      <label style="font-size:12.5px;color:var(--dim)"><input type="checkbox" id="raw"> Send my text as is</label>
+    </div>
+    <pre class="prompt" id="promptbox" hidden></pre>
+
+    <button class="go" id="go">Make photo</button>
+    <p class="sub" style="margin:10px 0 0;font-size:12px">Each photo is billed to your OpenAI key. Upscaling runs on this Mac.</p>
+  </aside>
+
+  <main>
+    <div class="jobs" id="jobs"></div>
+    <div class="head"><h2>Library</h2><span id="count"></span></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>No photos yet. Describe one, or drop an image here to upscale it.</div>
+  </main>
+</div>
+
+<dialog id="dlg"><div class="view">
+  <div class="stage" id="stage"><button class="btn x" id="close">Close</button></div>
+  <div class="side" id="side"></div>
+</div></dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  for (const k of kids) n.append(k);
+  return n;
+};
+const api = async (path, body) => {
+  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong.");
+  return data;
+};
+const state = {look: "auto", aspect: "3:2", model: "sunburst", upscale: "2x", lib: [], seen: new Set()};
+const ASPECTS = ["1:1", "4:5", "3:2", "2:3", "16:9", "9:16", "21:9"];
+
+function pick(container, key, values) {
+  const box = $(container);
+  if (values) for (const v of values) box.append(el("button", {className: "chip", textContent: v, type: "button"}));
+  for (const b of box.querySelectorAll("button")) {
+    const v = b.dataset.v || b.textContent;
+    b.setAttribute("aria-pressed", v === state[key]);
+    b.onclick = () => { state[key] = v; for (const o of box.querySelectorAll("button")) o.setAttribute("aria-pressed", (o.dataset.v || o.textContent) === v); refreshPrompt(); };
+  }
+}
+const body = () => ({brief: $("#brief").value.trim(), look: state.look, model: state.model, quality: $("#quality").value,
+  aspect: state.aspect, megapixels: parseFloat($("#mp").value), raw_prompt: $("#raw").checked, upscale: state.upscale, softness: parseFloat($("#soft").value)});
+
+async function refreshPrompt() {
+  const box = $("#promptbox");
+  if (box.hidden) return;
+  const b = body();
+  if (!b.brief) { box.textContent = "Write a scene first."; return; }
+  try { const p = await api("/api/preview-prompt", b); box.textContent = p.prompt + "\n\nSize: " + p.size; }
+  catch (e) { box.textContent = e.message; }
+}
+
+function note(text, code, bad) {
+  const n = el("div", {className: "note" + (bad ? " bad" : ""), textContent: text});
+  if (code) n.append(el("code", {textContent: code}));
+  $("#notes").append(n);
+}
+
+async function loadStatus() {
+  const s = await api("/api/status");
+  $("#notes").replaceChildren();
+  pick("#looks", "look", $("#looks").children.length ? null : s.looks);
+  if (!s.key) note("No OpenAI key yet. Run this in Terminal, paste your key when asked, then reload. Upscaling works without it.",
+    `security add-generic-password -U -s ${s.keychain_service} -a openai -w`);
+  if (!s.storage) note(s.note, null, true);
+  $("#go").disabled = !s.key;
+}
+
+function card(m) {
+  const c = el("button", {className: "card", type: "button", title: m.brief || m.id});
+  c.append(el("img", {loading: "lazy", alt: m.brief || "Photo", src: "/thumb/" + m.id}));
+  const up = m.kind === "upscaled";
+  c.append(el("span", {className: "tag" + (up ? " up" : ""), textContent: (up ? m.scale + " · " : "") + m.width + " × " + m.height}));
+  c.onclick = () => openView(m.id);
+  return c;
+}
+async function loadLib() {
+  state.lib = await api("/api/library");
+  $("#grid").replaceChildren(...state.lib.map(card));
+  $("#empty").hidden = state.lib.length > 0;
+  $("#count").textContent = state.lib.length ? state.lib.length + (state.lib.length === 1 ? " photo" : " photos") : "";
+}
+
+function renderJobs(list) {
+  const active = list.filter((j) => j.state === "running" || (j.state === "failed" && Date.now() / 1000 - j.started < 600));
+  $("#jobs").replaceChildren(...active.map((j) => {
+    const n = el("div", {className: "job" + (j.state === "failed" ? " failed" : "")});
+    const secs = Math.round(Date.now() / 1000 - j.started);
+    n.append(el("div", {className: "top"},
+      el("span", {className: "lab", textContent: j.label}),
+      el("span", {className: "st", textContent: j.state === "failed" ? "Failed" : j.stage + (j.percent != null ? " " + j.percent + "%" : "") + " · " + secs + " s"})));
+    if (j.state === "failed") n.append(el("div", {className: "err", textContent: j.error}));
+    else { const bar = el("div", {className: "bar" + (j.percent == null ? " ind" : "")}); const i = el("i"); if (j.percent != null) i.style.width = j.percent + "%"; bar.append(i); n.append(bar); }
+    return n;
+  }));
+  let fresh = false;
+  for (const j of list) if (j.state === "done" && !state.seen.has(j.id)) { state.seen.add(j.id); fresh = true; }
+  if (fresh) loadLib();
+  return active.some((j) => j.state === "running");
+}
+let timer = null;
+async function poll() {
+  clearTimeout(timer);
+  let running = false;
+  try { running = renderJobs(await api("/api/jobs")); } catch {}
+  timer = setTimeout(poll, running ? 1200 : 6000);
+}
+
+function openView(id) {
+  const m = state.lib.find((x) => x.id === id);
+  if (!m) return;
+  const stage = $("#stage");
+  for (const n of [...stage.children]) if (n.id !== "close") n.remove();
+  const parent = m.parent && state.lib.find((x) => x.id === m.parent);
+  if (parent) {
+    const cmp = el("div", {className: "cmp"});
+    const after = el("img", {src: "/thumb/" + m.id + "?edge=1600", alt: "After"});
+    const before = el("div", {className: "before"}, el("img", {src: "/thumb/" + parent.id + "?edge=1600", alt: "Before"}));
+    const range = el("input", {type: "range", min: 0, max: 100, value: 50, ariaLabel: "Compare before and after"});
+    range.oninput = () => { before.style.width = range.value + "%"; };
+    const l1 = el("span", {className: "lbl", textContent: "Before"}); l1.style.left = "12px";
+    const l2 = el("span", {className: "lbl", textContent: "After"}); l2.style.right = "12px";
+    cmp.append(after, before, l1, l2, range);
+    stage.append(cmp);
+  } else stage.append(el("img", {src: "/thumb/" + m.id + "?edge=1600", alt: m.brief || "Photo"}));
+
+  const side = $("#side");
+  side.replaceChildren(el("h3", {textContent: m.kind === "upscaled" ? "Upscaled" : m.kind === "import" ? "Imported" : m.kind === "edited" ? "Edited" : "Generated"}));
+  const kv = el("dl", {className: "kv"});
+  const add = (k, v) => { if (v != null && v !== "") kv.append(el("dt", {textContent: k}), el("dd", {textContent: String(v)})); };
+  add("Size", m.width + " × " + m.height);
+  add("Model", m.model || m.upscale_model);
+  add("Quality", m.quality); add("Scale", m.scale); add("Softness", m.softness || null);
+  add("Took", m.seconds ? m.seconds + " s" : null); add("Made", (m.created || "").replace("T", " "));
+  add("File", m.file);
+  side.append(kv);
+  if (m.prompt) side.append(el("label", {className: "t", textContent: "Prompt"}), el("pre", {className: "prompt", textContent: m.prompt}));
+  const btns = el("div", {className: "btns"});
+  for (const s of ["2x", "4x"]) btns.append(el("button", {className: "btn", textContent: "Upscale " + s, onclick: async () => { await run("/api/upscale", {image: m.id, scale: s, softness: parseFloat($("#soft").value)}); $("#dlg").close(); }}));
+  btns.append(el("button", {className: "btn", textContent: "Open", onclick: () => api("/api/reveal", {image: m.id, open: true})}));
+  btns.append(el("button", {className: "btn", textContent: "Show in Finder", onclick: () => api("/api/reveal", {image: m.id})}));
+  if (m.prompt) btns.append(el("button", {className: "btn", textContent: "Reuse scene", onclick: () => { $("#brief").value = m.brief || m.prompt; $("#dlg").close(); $("#brief").focus(); }}));
+  side.append(btns);
+  const ins = el("textarea", {placeholder: "Change something: make it dusk, keep everything else the same"});
+  ins.style.minHeight = "70px";
+  side.append(el("label", {className: "t", textContent: "Edit"}), ins,
+    el("button", {className: "btn", textContent: "Apply edit", style: "margin-top:8px", onclick: async () => { if (!ins.value.trim()) return; await run("/api/edit", {image: m.id, instruction: ins.value.trim(), model: state.model, quality: $("#quality").value}); $("#dlg").close(); }}));
+  $("#dlg").showModal();
+}
+
+async function run(path, payload) {
+  try { await api(path, payload); poll(); }
+  catch (e) { $("#notes").querySelectorAll(".note.bad.tmp").forEach((n) => n.remove()); note(e.message, null, true); $("#notes").lastChild.classList.add("tmp"); }
+}
+
+$("#go").onclick = () => { const b = body(); if (!b.brief) { $("#brief").focus(); return; } run("/api/make", b); };
+$("#brief").addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") $("#go").click(); });
+$("#brief").addEventListener("input", () => { clearTimeout(refreshPrompt.t); refreshPrompt.t = setTimeout(refreshPrompt, 350); });
+$("#peek").onclick = () => { const b = $("#promptbox"); b.hidden = !b.hidden; $("#peek").textContent = b.hidden ? "Show the prompt" : "Hide the prompt"; refreshPrompt(); };
+$("#raw").onchange = refreshPrompt; $("#mp").onchange = refreshPrompt;
+$("#soft").oninput = () => { $("#softv").textContent = $("#soft").value; };
+$("#close").onclick = () => $("#dlg").close();
+
+addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("drop"); });
+addEventListener("dragleave", () => document.body.classList.remove("drop"));
+addEventListener("drop", async (e) => {
+  e.preventDefault(); document.body.classList.remove("drop");
+  for (const f of e.dataTransfer.files) {
+    const r = await fetch("/api/import", {method: "POST", headers: {"X-Filename": encodeURIComponent(f.name), "Content-Type": "application/octet-stream"}, body: f});
+    if (!r.ok) note((await r.json().catch(() => ({}))).detail || "Could not import that file.", null, true);
+  }
+  loadLib();
+});
+
+pick("#model", "model"); pick("#upscale", "upscale"); pick("#aspect", "aspect", ASPECTS);
+loadStatus().then(loadLib).then(poll);
+</script>
+</body>
+</html>
